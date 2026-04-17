@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>InfamousGhost</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --blue-deep:    #0a1628;
+      --blue-dark:    #0d1f3c;
+      --blue-mid:     #1a3a6b;
+      --blue-base:    #2256b5;
+      --blue-bright:  #3b82f6;
+      --blue-light:   #60a5fa;
+      --blue-pale:    #bfdbfe;
+      --blue-ghost:   rgba(59,130,246,0.08);
+      --text-primary: #e8f0ff;
+      --text-muted:   #7fa4d4;
+      --border:       rgba(59,130,246,0.18);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--blue-deep);
+      color: var(--text-primary);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ── GRID BACKGROUND ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── GLOW ORBS ── */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.35;
+    }
+    .orb-1 { width: 600px; height: 600px; background: var(--blue-base); top: -180px; left: -160px; }
+    .orb-2 { width: 500px; height: 500px; background: var(--blue-bright); bottom: -100px; right: -100px; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 5vw;
+      height: 64px;
+      background: rgba(10,22,40,0.72);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: 'Space Mono', monospace;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--blue-light);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--text-primary); }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--blue-light); }
+
+    /* ── SECTIONS WRAPPER ── */
+    main { position: relative; z-index: 1; }
+
+    section { padding: 6rem 5vw; }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding-top: 64px;
+      gap: 2rem;
+    }
+
+    .hero-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--blue-bright);
+      opacity: 0;
+      animation: fadeUp 0.6s ease 0.2s forwards;
+    }
+
+    .hero-title {
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(2.8rem, 7vw, 6rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.35s forwards;
+    }
+    .hero-title .accent { color: var(--blue-bright); }
+
+    .hero-sub {
+      max-width: 560px;
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.5s forwards;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.65s forwards;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.7rem 1.5rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+      border: none;
+    }
+    .btn-primary {
+      background: var(--blue-base);
+      color: #fff;
+      border: 1px solid var(--blue-bright);
+    }
+    .btn-primary:hover {
+      background: var(--blue-bright);
+      box-shadow: 0 0 24px rgba(59,130,246,0.45);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--blue-light);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover {
+      border-color: var(--blue-bright);
+      background: var(--blue-ghost);
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--blue-base), transparent);
+      margin: 0 5vw;
+    }
+
+    /* ── SECTION HEADERS ── */
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--blue-bright);
+      margin-bottom: 0.6rem;
+    }
+    .section-title {
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.8rem;
+    }
+    .section-desc {
+      max-width: 520px;
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin-bottom: 3rem;
+    }
+
+    /* ── PROJECTS GRID ── */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: rgba(13,31,60,0.7);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.8rem;
+      transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--blue-base), var(--blue-bright));
+      transform: scaleX(0);
+      transition: transform 0.3s;
+      transform-origin: left;
+    }
+    .card:hover {
+      border-color: rgba(59,130,246,0.4);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(59,130,246,0.12);
+    }
+    .card:hover::before { transform: scaleX(1); }
+
+    .card-icon {
+      font-size: 1.6rem;
+      margin-bottom: 1rem;
+    }
+    .card-title {
+      font-family: 'Space Mono', monospace;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+    .card-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 1.2rem;
+    }
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+    .tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 4px;
+      background: rgba(59,130,246,0.1);
+      color: var(--blue-light);
+      border: 1px solid rgba(59,130,246,0.2);
+      letter-spacing: 0.05em;
+    }
+
+    /* ── ABOUT ── */
+    #about {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .about-visual {
+      display: flex;
+      justify-content: center;
+    }
+
+    .ghost-svg {
+      width: 220px;
+      opacity: 0.85;
+      filter: drop-shadow(0 0 32px rgba(59,130,246,0.4));
+      animation: float 4s ease-in-out infinite;
+    }
+
+    .skill-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      margin-top: 2rem;
+    }
+    .skill-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .skill-item::before {
+      content: '▸';
+      color: var(--blue-bright);
+      font-size: 0.7rem;
+    }
+
+    /* ── CONTACT ── */
+    #contact { text-align: center; }
+    #contact .section-desc { margin-left: auto; margin-right: auto; }
+
+    .contact-links {
+      display: flex;
+      justify-content: center;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+      margin-top: 2rem;
+    }
+
+    .contact-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.8rem 1.6rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: all 0.22s;
+      background: rgba(13,31,60,0.6);
+    }
+    .contact-link:hover {
+      border-color: var(--blue-bright);
+      color: var(--blue-light);
+      background: var(--blue-ghost);
+      box-shadow: 0 0 18px rgba(59,130,246,0.15);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative;
+      z-index: 1;
+      border-top: 1px solid var(--border);
+      padding: 2rem 5vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    footer p {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+    footer a {
+      color: var(--blue-bright);
+      text-decoration: none;
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-18px); }
+    }
+
+    /* ── REVEAL ON SCROLL ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      #about { grid-template-columns: 1fr; }
+      .about-visual { display: none; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-logo" href="#"><span>Infamous</span>Ghost</a>
+    <ul class="nav-links">
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li><a href="https://github.com/InfamousGhost" target="_blank" rel="noopener">GitHub ↗</a></li>
+    </ul>
+  </nav>
+
+  <main>
+
+    <!-- HERO -->
+    <section id="hero">
+      <p class="hero-tag">// Software Engineering Undergrad · 2nd Year</p>
+      <h1 class="hero-title">Infamous<br><span class="accent">Ghost</span></h1>
+      <p class="hero-sub">
+        A 2nd year Software Engineering student building real things while studying the theory behind them.
+        From Java apps to web projects — always learning, always shipping.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#projects">View Projects</a>
+        <a class="btn btn-outline" href="https://github.com/InfamousGhost" target="_blank" rel="noopener">
+          <!-- GitHub SVG icon -->
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.1 3.3 9.42 7.87 10.95.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.68 1.25 3.33.95.1-.74.4-1.25.72-1.54-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 2.87-.39c.97.01 1.95.13 2.87.39 2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.8 1.18 1.82 1.18 3.08 0 4.42-2.69 5.4-5.25 5.68.41.36.78 1.07.78 2.16v3.2c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+          </svg>
+          GitHub
+        </a>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- PROJECTS -->
+    <section id="projects">
+      <div class="reveal">
+        <p class="section-label">// work</p>
+        <h2 class="section-title">Projects</h2>
+        <p class="section-desc">A collection of things I've built, broken, and shipped. Open source where possible.</p>
+      </div>
+
+      <div class="projects-grid">
+        <div class="card reveal">
+          <div class="card-icon">🗓️</div>
+          <p class="card-title">Time Scheduler</p>
+          <p class="card-desc">A scheduling application for managing and organising tasks across time slots. Built with a clean UI and basic conflict detection.</p>
+          <div class="card-tags">
+            <span class="tag">Java</span>
+            <span class="tag">OOP</span>
+          </div>
+        </div>
+
+        <div class="card reveal">
+          <div class="card-icon">🛒</div>
+          <p class="card-title">Ordering App</p>
+          <p class="card-desc">A Java-based ordering system that handles item selection, order management, and basic data persistence.</p>
+          <div class="card-tags">
+            <span class="tag">Java</span>
+            <span class="tag">SQL</span>
+          </div>
+        </div>
+
+        <div class="card reveal">
+          <div class="card-icon">🌐</div>
+          <p class="card-title">Session-Aware Website</p>
+          <p class="card-desc">A multi-page web project with user session handling — login state, page access control, and dynamic content based on the current user.</p>
+          <div class="card-tags">
+            <span class="tag">JavaScript</span>
+            <span class="tag">HTML/CSS</span>
+            <span class="tag">Sessions</span>
+          </div>
+        </div>
+
+        <div class="card reveal" style="display:flex;align-items:center;justify-content:center;flex-direction:column;gap:0.6rem;min-height:180px;">
+          <span style="font-size:2rem;">👻</span>
+          <p style="font-family:'Space Mono',monospace;font-size:0.85rem;color:var(--text-muted);text-align:center;">More in progress…<br>2nd year isn't over yet.</p>
+          <a href="https://github.com/InfamousGhost" target="_blank" rel="noopener" style="color:var(--blue-bright);font-size:0.82rem;font-family:'Space Mono',monospace;text-decoration:none;">github.com/InfamousGhost ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ABOUT -->
+    <section id="about">
+      <div class="reveal">
+        <p class="section-label">// about</p>
+        <h2 class="section-title">Who is<br>InfamousGhost?</h2>
+        <p style="color:var(--text-muted);line-height:1.8;max-width:480px;">
+          2nd year Software Engineering undergraduate with a focus on building practical,
+          working software. Currently studying core CS fundamentals alongside hands-on
+          development — from object-oriented design in Java to full web projects with
+          session handling and databases.
+        </p>
+        <p style="color:var(--text-muted);line-height:1.8;max-width:480px;margin-top:1rem;">
+          Still early in the journey, but the projects are real and the curiosity doesn't stop.
+        </p>
+
+        <div class="skill-list">
+          <span class="skill-item">Java</span>
+          <span class="skill-item">JavaScript</span>
+          <span class="skill-item">HTML / CSS</span>
+          <span class="skill-item">SQL & Databases</span>
+          <span class="skill-item">Web Development</span>
+          <span class="skill-item">Session Handling</span>
+          <span class="skill-item">Git & Version Control</span>
+          <span class="skill-item">OOP Principles</span>
+        </div>
+      </div>
+
+      <div class="about-visual reveal">
+        <!-- Ghost SVG illustration -->
+        <svg class="ghost-svg" viewBox="0 0 200 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Body -->
+          <ellipse cx="100" cy="105" rx="62" ry="72" fill="#1a3a6b" opacity="0.9"/>
+          <rect x="38" y="105" width="124" height="90" fill="#1a3a6b" opacity="0.9"/>
+          <!-- Wavy bottom -->
+          <path d="M38 195 Q53 215 68 195 Q83 175 98 195 Q113 215 128 195 Q143 175 158 195 Q163 205 162 195 V105 H38 Z" fill="#1a3a6b" opacity="0.9"/>
+          <!-- Eyes -->
+          <ellipse cx="80" cy="105" rx="12" ry="14" fill="#3b82f6"/>
+          <ellipse cx="120" cy="105" rx="12" ry="14" fill="#3b82f6"/>
+          <circle cx="83" cy="107" r="5" fill="#0a1628"/>
+          <circle cx="123" cy="107" r="5" fill="#0a1628"/>
+          <!-- Shine -->
+          <circle cx="85" cy="103" r="2.5" fill="white" opacity="0.7"/>
+          <circle cx="125" cy="103" r="2.5" fill="white" opacity="0.7"/>
+          <!-- Glow ring -->
+          <ellipse cx="100" cy="58" rx="48" ry="12" stroke="#60a5fa" stroke-width="3" fill="none" opacity="0.5"/>
+          <!-- Code brackets -->
+          <text x="52" y="155" font-family="Space Mono, monospace" font-size="13" fill="#3b82f6" opacity="0.7">&lt;/&gt;</text>
+        </svg>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- CONTACT -->
+    <section id="contact">
+      <div class="reveal">
+        <p class="section-label">// contact</p>
+        <h2 class="section-title">Get in Touch</h2>
+        <p class="section-desc">Open to connecting with other students, collaborators, or anyone interested in what I'm building.</p>
+      </div>
+
+      <div class="contact-links reveal">
+        <a class="contact-link" href="https://github.com/InfamousGhost" target="_blank" rel="noopener">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.1 3.3 9.42 7.87 10.95.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.75 2.68 1.25 3.33.95.1-.74.4-1.25.72-1.54-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 2.87-.39c.97.01 1.95.13 2.87.39 2.19-1.49 3.15-1.18 3.15-1.18.62 1.59.23 2.76.11 3.05.73.8 1.18 1.82 1.18 3.08 0 4.42-2.69 5.4-5.25 5.68.41.36.78 1.07.78 2.16v3.2c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+          </svg>
+          GitHub
+        </a>
+        <a class="contact-link" href="mailto:contact@infamousghost.dev">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="2" y="4" width="20" height="16" rx="2"/>
+            <path d="M2 7l10 7 10-7"/>
+          </svg>
+          Email
+        </a>
+        <a class="contact-link" href="https://twitter.com/InfamousGhost" target="_blank" rel="noopener">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+          </svg>
+          Twitter / X
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2025 <a href="#">InfamousGhost</a>. Hosted on <a href="https://pages.github.com" target="_blank" rel="noopener">GitHub Pages</a>.</p>
+    <p>Built with vanilla HTML · No frameworks · No tracking</p>
+  </footer>
+
+  <script>
+    // Scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          // stagger children
+          const children = e.target.querySelectorAll('.card.reveal, .reveal');
+          children.forEach((c, i) => {
+            setTimeout(() => c.classList.add('visible'), i * 100);
+          });
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
